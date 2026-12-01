@@ -267,7 +267,7 @@ export default function CreatePollPanel({
                 <div>
                     <div className="mt-4 flex justify-center">
                         <div className="rounded-xl bg-white" p-3>
-                            <PollQrCode url={shareUrl} size={180} />
+                            <PollQrCode url={shareUrl} size={300} />
                         </div>
                     </div>
                 </div>
