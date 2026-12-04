@@ -1,8 +1,15 @@
 import { MdDarkMode, MdLightMode, MdDevices } from 'react-icons/md';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useEffect } from 'react';
 
 const DarkLightMode = () => {
     const { isDarkMode, isSystemDefault, toggleDarkMode, resetToSystem } = useTheme();
+
+	useEffect(() => {
+    document.documentElement.style.colorScheme = isDarkMode
+        ? 'dark'
+        : 'light';
+	}, [isDarkMode]);
 
     return (
         <div className="w-full max-w-md mx-auto px-4 py-6">
