@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
-export default function PollQrCode({ url, size = 200 }) {
+export default function PollQrCode({ url, size = 300 }) {
     const [src, setSrc] = useState("");
 
     useEffect(() => {
