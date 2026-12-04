@@ -146,7 +146,7 @@ export default function NavBar() {
             </nav>
 
             <aside
-                className={`side-drawer fixed left-0 top-0 z-40 block h-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[10px_0_30px_rgba(0,0,0,0.10)] transition-[width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
+                className={`side-drawer fixed left-0 top-0 z-40 block h-[100dvh] overflow-y-auto bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-[10px_0_30px_rgba(0,0,0,0.10)] transition-[width] duration-300 ease-[cubic-bezier(0.2,0,0,1)] ${
                     sidebarExpanded ? "w-[230px]" : "w-0 md:w-[64px]"
                 }`}
             >
