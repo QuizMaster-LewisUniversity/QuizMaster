@@ -20,6 +20,7 @@ const StudyMode = () => {
     const navigate = useNavigate();
     const { currentUser } = useAuth();
     const location = useLocation();
+    const [showDetails, setShowDetails] = useState(false);
 
     const {
         session,
@@ -39,6 +40,7 @@ const StudyMode = () => {
         handleRating,
         saveSession,
         shuffleCards,
+        onViewDetails,
         canShuffle
     } = useStudySession(deckId, currentUser?.uid);
 
@@ -72,6 +74,7 @@ const StudyMode = () => {
     const [selectedOption, setSelectedOption] = useState(null);
     const [quizScore, setQuizScore] = useState(0);
     const [isQuizFinished, setIsQuizFinished] = useState(false);
+    const [quizAnswers, setQuizAnswers] = useState([]);
 
     const startQuizMode = () => {
         const cardsList = Array.isArray(cards) ? cards : Object.values(cards || {});
@@ -102,10 +105,15 @@ const StudyMode = () => {
         setSelectedOption(null);
         setIsQuizFinished(false);
         setMode('quiz');
+        setQuizAnswers([]);
     };
 
     const handleQuizNext = () => {
         const currentQuestion = quizQuestions[quizIndex];
+        const isCorrect = selectedOption === currentQuestion.correctAnswer;
+
+        setQuizAnswers((prev) => [...prev, selectedOption]);
+
         if (selectedOption === currentQuestion.correctAnswer) {
             setQuizScore((prevScore) => prevScore + 1);
         }
@@ -319,7 +327,7 @@ const StudyMode = () => {
             <div className="max-w-4xl mx-auto space-y-8">
 
                 {/* HEADER */}
-                <div className="flex justify-between items-center">
+                <div className="relative z-20 flex justify-between items-center">
                     <h1 className="text-3xl font-bold text-gradient-primary">{deck.title}</h1>
                     <div className="flex items-center gap-3">
                         {/* Toggle Quiz / Study Mode */}
@@ -367,7 +375,7 @@ const StudyMode = () => {
 
                 {/* QUIZ MODE VIEW */}
                 {mode === 'quiz' && !isQuizFinished && quizQuestions.length > 0 && (
-                    <div className="card p-8 space-y-6 max-w-2xl mx-auto border-2 border-accent">
+                    <div className="relative z-20 card p-8 space-y-6 max-w-2xl mx-auto border-2 border-accent">
                         <div className="text-sm font-medium text-secondary">
                             Question {quizIndex + 1} of {quizQuestions.length}
                         </div>
@@ -404,100 +412,184 @@ const StudyMode = () => {
 
                 {/* QUIZ RESULTS VIEW */}
                 {mode === 'quiz' && isQuizFinished && (
-                    <div className="card p-8 text-center space-y-6 max-w-2xl mx-auto border-2 border-accent">
-                        <h2 className="text-3xl font-bold text-gradient-primary">Quiz Complete! 🎉</h2>
-                        <p className="text-lg text-secondary">
-                            Your Score: <span className="font-bold text-[var(--accent)]">{quizScore}</span> / {quizQuestions.length} ({Math.round((quizScore / quizQuestions.length) * 100)}%)
-                        </p>
-                        <div className="flex justify-center gap-4">
-                            <button
-                                onClick={startQuizMode}
-                                className="btn btn-primary px-6 py-3"
-                            >
-                                Try Again
-                            </button>
-                            <button
-                                onClick={() => setMode('study')}
-                                className="btn btn-secondary px-6 py-3"
-                            >
-                                Return to Flashcards
-                            </button>
+                    <div className="relative z-20 space-y-6">
+                        <div className="card p-8 text-center space-y-6 max-w-2xl mx-auto border-2 border-accent">
+                            <h2 className="text-3xl font-bold text-gradient-primary">Quiz Complete! 🎉</h2>
+                            <p className="text-lg text-secondary">
+                                Your Score: <span className="font-bold text-[var(--accent)]">{quizScore}</span> / {quizQuestions.length} ({quizQuestions.length > 0 ? Math.round((quizScore / quizQuestions.length) * 100) : 0}%)
+                            </p>
+                            <div className="flex justify-center gap-4">
+                                {quizQuestions.length > 0 && !showDetails && (
+                                    <button
+                                        type="button"
+                                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-btn-primary rounded-lg font-medium transition-all duration-200 text-sm"
+                                        onClick={() => {
+                                            if (onViewDetails) {
+                                                onViewDetails();
+                                            } else {
+                                                setShowDetails(true);
+                                            }
+                                        }}
+                                    >
+                                        View Details
+                                    </button>
+                                )}
+                                <button
+                                    onClick={startQuizMode}
+                                    className="btn btn-primary px-6 py-3"
+                                >
+                                    Try Again
+                                </button>
+
+                                <button
+                                    onClick={() => setMode('study')}
+                                    className="btn btn-secondary px-6 py-3"
+                                >
+                                    Return to Flashcards
+                                </button>
+                            </div>
                         </div>
+
+                        {showDetails && (
+                            <div className="space-y-4 max-w-4xl mx-auto">
+                                {quizQuestions.map((question, index) => {
+                                    const userAnswer = quizAnswers[index];
+                                    const isCorrect = userAnswer === question.correctAnswer;
+
+                                    return (
+                                        <div
+                                            key={index}
+                                            className={`p-6 rounded-2xl border bg-[#141417] space-y-3 ${
+                                                isCorrect ? 'border-emerald-500/60' : 'border-red-500/60'
+                                            }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-4">
+                                                <h3 className="text-lg font-bold text-white">
+                                                    Question {index + 1}: {question.question}
+                                                </h3>
+                                                <span
+                                                    className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${
+                                                        isCorrect
+                                                            ? 'bg-emerald-600 text-white'
+                                                            : 'bg-red-600 text-white'
+                                                    }`}
+                                                >
+                                                    {isCorrect ? 'Correct' : 'Incorrect'}
+                                                </span>
+                                            </div>
+
+                                            <p className="text-sm font-medium">
+                                                <span className="text-zinc-400">Your Answer: </span>
+                                                <span className={isCorrect ? 'text-emerald-400' : 'text-red-400'}>
+                                                    {userAnswer ?? 'No answer'}
+                                                </span>
+                                            </p>
+
+                                            {!isCorrect && (
+                                                <p className="text-sm font-medium">
+                                                    <span className="text-zinc-400">Correct Answer: </span>
+                                                    <span className="text-emerald-400">{question.correctAnswer}</span>
+                                                </p>
+                                            )}
+
+                                            {question.options?.length > 0 && (
+                                                <div className="pt-1">
+                                                    <p className="text-sm text-zinc-400 mb-2">Options:</p>
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {question.options.map((choice, choiceIndex) => (
+                                                            <span
+                                                                key={choiceIndex}
+                                                                className="px-3 py-1.5 rounded-md border border-zinc-700 bg-[#1c1c21] text-zinc-200 text-sm"
+                                                            >
+                                                                {choice}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
                 )}
 
-                {/* Search Bar with Preview Mode Indicator */}
-                <StudySearchBar
-                    searchTerm={searchTerm}
-                    onSearchChange={setSearchTerm}
-                    onClearSearch={clearSearch}
-                    filteredResults={filteredResults}
-                    onJumpToCard={handleJumpToCard}
-                    previewMode={previewMode}
-                    studyPosition={studyPosition}
-                    onReturnToStudy={handleReturnToStudy}
-                />
+                <div className={`space-y-8 transition-all duration-300 ${mode === 'quiz' ? 'blur-md opacity-50 pointer-events-none select-none' : ''}`}>
 
-                {/* Progress: bar when tracking, simple counter when not */}
-                {isReviewingDifficult ? (
-                    <StudyProgressBar
-                        currentIndex={difficultPtr}
-                        total={difficultIndices.length || 0}
+                    {/* Search Bar with Preview Mode Indicator */}
+                    <StudySearchBar
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
+                        onClearSearch={clearSearch}
+                        filteredResults={filteredResults}
+                        onJumpToCard={handleJumpToCard}
+                        previewMode={previewMode}
+                        studyPosition={studyPosition}
+                        onReturnToStudy={handleReturnToStudy}
                     />
-                ) : trackProgress ? (
-                    <StudyProgressBar
-                        currentIndex={localRatings.length}
-                        total={cards.length || 0}
-                    />
-                ) : (
-                    <div className="text-center text-secondary text-sm">
-                        Card {currentCardIndex + 1} of {cards.length}
-                    </div>
-                )}
 
-                {/* Toggle for tracking progress */}
-                <label className="flex items-center gap-3 cursor-pointer">
-                    <span className="text-sm">Track Progress</span>
-                    <div
-                        onClick={() => setTrackProgress(!trackProgress)}
-                        className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${trackProgress ? 'bg-[var(--primary-400)]' : 'bg-gray-300'
-                            }`}
-                    >
-                        <div
-                            className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200 ${trackProgress ? 'translate-x-7' : 'translate-x-1'
-                                }`}
+                    {/* Progress: bar when tracking, simple counter when not */}
+                    {isReviewingDifficult ? (
+                        <StudyProgressBar
+                            currentIndex={difficultPtr}
+                            total={difficultIndices.length || 0}
                         />
-                    </div>
-                </label>
+                    ) : trackProgress ? (
+                        <StudyProgressBar
+                            currentIndex={localRatings.length}
+                            total={cards.length || 0}
+                        />
+                    ) : (
+                        <div className="text-center text-secondary text-sm">
+                            Card {currentCardIndex + 1} of {cards.length}
+                        </div>
+                    )}
 
-                {/* FLASHCARD */}
-                <div className="space-y-6">
-                    <StudyCard
-                        card={currentCard}
-                        isFlipped={isFlipped}
-                        onFlip={handleFlip}
-                    />
+                    {/* Toggle for tracking progress */}
+                    <label className="flex items-center gap-3 cursor-pointer">
+                        <span className="text-sm">Track Progress</span>
+                        <div
+                            onClick={() => setTrackProgress(!trackProgress)}
+                            className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${trackProgress ? 'bg-[var(--primary-400)]' : 'bg-gray-300'
+                                }`}
+                        >
+                            <div
+                                className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform duration-200 ${trackProgress ? 'translate-x-7' : 'translate-x-1'
+                                    }`}
+                            />
+                        </div>
+                    </label>
 
-                    <div ref={buttonsRef}>
-                        {!previewMode && (
-                            trackProgress ? (
-                                <RatingButtons onRate={onRatingClick} />
-                            ) : (
-                                <NavButtons onPrevClick={handlePrevClick} onNextClick={handleNextClick} disablePrev={currentCardIndex === 0} disableNext={currentCardIndex === cards.length - 1} />
-                            )
+                    {/* FLASHCARD */}
+                    <div className="space-y-6">
+                        <StudyCard
+                            card={currentCard}
+                            isFlipped={isFlipped}
+                            onFlip={handleFlip}
+                        />
+
+                        <div ref={buttonsRef}>
+                            {!previewMode && (
+                                trackProgress ? (
+                                    <RatingButtons onRate={onRatingClick} />
+                                ) : (
+                                    <NavButtons onPrevClick={handlePrevClick} onNextClick={handleNextClick} disablePrev={currentCardIndex === 0} disableNext={currentCardIndex === cards.length - 1} />
+                                )
+                            )}
+                        </div>
+
+                        {isFlipped && previewMode && (
+                            <div className="text-center p-4 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border)]">
+                                <p className="text-secondary">Rating disabled in preview mode</p>
+                            </div>
                         )}
                     </div>
 
-                    {isFlipped && previewMode && (
-                        <div className="text-center p-4 bg-[var(--bg-secondary)] rounded-lg border border-[var(--border)]">
-                            <p className="text-secondary">Rating disabled in preview mode</p>
-                        </div>
+                    {trackProgress && (
+                        <StudyStats stats={stats} />
                     )}
                 </div>
-
-                {trackProgress && (
-                    <StudyStats stats={stats} />
-                )}
 
             </div>
         </div>
