@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getPollPercentages } from "../../../utils/pollPercentages";
 import { buildPollShareUrl } from "../../../utils/pollShareLink";
 import PollQrCode from "../PollQrCode"
+import DownloadPollResults from "./DownloadPollResults";
 /**
  * ============================================================
  * CreatePollPanel.jsx
@@ -17,6 +18,7 @@ import PollQrCode from "../PollQrCode"
  *     • Close poll
  *     • Reopen poll
  *     • Toggle live results visibility
+ *     • Download poll results as a PDF
  * - Displays the join code (creator-only, when poll is open).
  * - Provides a "Leave poll" reset action.
  *
@@ -230,6 +232,15 @@ export default function CreatePollPanel({
                             >
                                 {poll?.showLiveResults ? "Hide live results" : "Show live results"}
                             </button>
+
+                            <DownloadPollResults
+                                poll={poll}
+                                question={question}
+                                options={options}
+                                votes={votes}
+                                totalVotes={totalVotes}
+                                joinCode={joinCode}
+                            />
                         </>
                     )}
 
